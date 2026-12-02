@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поймай сердечко</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #ffe6f0 0%, #ffd1e3 100%);
+    overflow:hidden;
+    position: relative;
+    user-select: none; /* Запрещаем выделять текст */
+  }
+
+  /* Панель счета */
+  .hud {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #d6336c;
+    z-index: 10;
+  }
+
+  /* Игровое поле (на весь экран) */
+  #game-area {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  /* Само сердечко */
+  .heart {
+    position: absolute;
+    font-size: 3.5rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 5;
+    filter: drop-shadow(0 5px 10px rgba(214, 51, 108, 0.3));
+  }
+
+  .heart:hover {
+    transform: scale(1.2);
+  }
+
+  /* Анимация появления */
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Анимация исчезновения (если не успела кликнуть) */
+  .heart.miss {
+    animation: shrinkOut 0.3s forwards;
+  }
+
+  @keyframes shrinkOut {
+    to { transform: scale(0); opacity: 0; }
+  }
+
+  /* Эффект при клике */
+  .click-effect {
+    position: absolute;
+    font-size: 1.5rem;
+    color: #ff2a6d;
+    font-weight: bold;
+    pointer-events: none;
+    animation: floatUpFade 0.6s forwards;
+    z-index: 15;
+  }
+
+  @keyframes floatUpFade {
+    to { transform: translateY(-40px) scale(1.5); opacity: 0; }
+  }
+
+  /* Экран победы */
+  .win-screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .win-screen.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .win-screen h1 {
+    font-size: 2.5rem;
+    color: #d6336c;
+    margin-bottom: 20px;
+    animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .win-screen p {
+    font-size: 1.3rem;
+    color: #555;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Кнопка перезапуска */
+  .restart-btn {
+    margin-top: 30px;
+    padding: 14px 32px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #d6336c, #ff6b9d);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(214, 51, 108, 0.4);
+    transition: transform 0.2s;
+  }
+  .restart-btn:hover { transform: scale(1.05); }
+
+  /* Стартовый экран */
+  .start-screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #ffe6f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 30;
+    transition: opacity 0.5s;
+  }
+  
+  .start-screen h1 {
+    color: #d6336c;
+    font-size: 2.2rem;
+    margin-bottom: 15px;
+  }
+  
+  .start-screen p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    max-width: 300px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Стартовый экран -->
+<div class="start-screen" id="start-screen">
+  <h1>Поймай сердечки! 💖</h1>
+  <p>Успей кликнуть по сердечку, пока оно не исчезло. Поймай 10 штук!</p>
+  <button class="restart-btn" onclick="startGame()">Начать игру</button>
+</div>
+
+<!-- Счет -->
+<div class="hud">
+  <div>Поймано: <span id="score">0</span> / 10</div>
+  <div>Время: <span id="timer">30</span>с</div>
+</div>
+
+<!-- Игровое поле -->
+<div id="game-area"></div>
+
+<!-- Экран победы -->
+<div class="win-screen" id="win-screen">
+  <h1>Ты поймала все сердечки! 🎉</h1>
+  <p>Я знала, что ты самая быстрая и ловкая.<br>Люблю тебя! ❤️</p>
+  <button class="restart-btn" onclick="resetGame()">Играть снова</button>
+</div>
+
+<script>
+  const gameArea = document.getElementById('game-area');
+  const scoreElement = document.getElementById('score');
+  const timerElement = document.getElementById('timer');
+  const startScreen = document.getElementById('start-screen');
+  const winScreen = document.getElementById('win-screen');
+
+  let score = 0;
+  let timeLeft = 30;
+  let gameActive = false;
+  let spawnTimeout;
+  let timerInterval;
+
+  function startGame() {
+    startScreen.style.opacity = '0';
+    setTimeout(() => startScreen.style.display = 'none', 500);
+    
+    score = 0;
+    timeLeft = 30;
+    scoreElement.textContent = score;
+    timerElement.textContent = timeLeft;
+    gameActive = true;
+    
+    // Запускаем таймер
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerElement.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        endGame(false); // Время вышло
+      }
+    }, 1000);
+
+    // Запускаем спавн сердечек
+    spawnHeart();
+  }
+
+  function spawnHeart() {
+    if (!gameActive) return;
+
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '💖';
+    
+    // Случайная позиция (оставляем отступы, чтобы не улетало за край)
+    const x = Math.random() * (window.innerWidth - 80) + 40;
+    const y = Math.random() * (window.innerHeight - 120) + 80;
+    
+    heart.style.left = x + 'px';
+    heart.style.top = y + 'px';
+
+    // Обработка клика
+    heart.addEventListener('mousedown', () => catchHeart(heart, x, y));
+    heart.addEventListener('touchstart', (e) => {
+      e.preventDefault(); // Отключаем зум на телефоне при тапе
+      catchHeart(heart, x, y);
+    });
+
+    gameArea.appendChild(heart);
+
+    // Если не успели кликнуть за 1.5 секунды — исчезает
+    setTimeout(() => {
+      if (heart.parentNode) {
+        heart.classList.add('miss');
+        setTimeout(() => heart.remove(), 300);
+      }
+    }, 1500);
+
+    // Следующее сердечко появляется через 0.8 - 1.5 секунды
+    const nextSpawnTime = 800 + Math.random() * 700;
+    spawnTimeout = setTimeout(spawnHeart, nextSpawnTime);
+  }
+
+  function catchHeart(heart, x, y) {
+    if (!gameActive) return;
+    
+    // Удаляем сердечко
+    heart.remove();
+    score++;
+    scoreElement.textContent = score;
+
+    // Показываем "+1"
+    showEffect(x, y);
+
+    // Проверяем победу
+    if (score >= 10) {
+      endGame(true);
+    }
+  }
+
+  function showEffect(x, y) {
+    const effect = document.createElement('div');
+    effect.className = 'click-effect';
+    effect.textContent = '+1';
+    effect.style.left = (x - 10) + 'px';
+    effect.style.top = (y - 20) + 'px';
+    gameArea.appendChild(effect);
+    setTimeout(() => effect.remove(), 600);
+  }
+
+  function endGame(isWin) {
+    gameActive = false;
+    clearInterval(timerInterval);
+    clearTimeout(spawnTimeout);
+    
+    // Удаляем все оставшиеся сердечки с экрана
+    document.querySelectorAll('.heart').forEach(h => h.remove());
+
+    if (isWin) {
+      winScreen.classList.add('active');
+    } else {
+      // Если время вышло, но не поймала 10
+      alert("Ой, время вышло! Но ты все равно молодец. Попробуй еще раз!");
+      resetGame();
+    }
+  }
+
+  function resetGame() {
+    winScreen.classList.remove('active');
+    startScreen.style.display = 'flex';
+    setTimeout(() => startScreen.style.opacity = '1', 50);
+    
+    score = 0;
+    timeLeft = 30;
+    scoreElement.textContent = score;
+    timerElement.textContent = timeLeft;
+  }
+</script>
+
+</body>
+</html>

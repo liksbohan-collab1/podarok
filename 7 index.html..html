@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зайка отправляет зайке чмок</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Nunito', sans-serif;
+    background-color: #ffffff;
+    padding:20px;
+    overflow:hidden;
+    position: relative;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 1.5s ease;
+    z-index: 10;
+    max-width: 500px;
+    text-align: center;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #222;
+    line-height: 1.4;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  /* --- ЗАЙКА ЧЕРЕЗ SVG (ТЕПЕРЬ ОН ИДЕАЛЬНЫЙ) --- */
+  .bunny-container {
+    position: relative;
+    width: 300px;
+    height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    animation: breathe 3s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.03) translateY(-5px); }
+  }
+
+  svg.bunny {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.05)); /* Легкая тень */
+  }
+
+  /* Сердечко, которое отправляется */
+  .flying-heart {
+    position: absolute;
+    left: 20px;
+    top: 40%;
+    width: 35px;
+    height: 35px;
+    opacity: 0;
+    animation: sendHeart 3s infinite ease-in-out;
+    z-index: 4;
+  }
+
+  @keyframes sendHeart {
+    0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+    20% { opacity: 1; transform: translate(-20px, -20px) scale(1); }
+    80% { opacity: 1; transform: translate(-60px, -50px) scale(1.2); }
+    100% { transform: translate(-100px, -80px) scale(0.5); opacity: 0; }
+  }
+
+  /* Фоновые точки */
+  .bg-dot {
+    position: absolute;
+    background-color: #fce8d5;
+    border-radius: 50%;
+    z-index: 0;
+    animation: floatDot 10s infinite linear;
+  }
+  @keyframes floatDot {
+    0% { transform: translateY(0) scale(1); opacity: 0.5; }
+    50% { transform: translateY(-20px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 0.5; }
+  }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="text">
+    ЗАЙКА ОТПРАВЛЯЕТ ЗАЙКЕ<br>
+    ЧМОК ЧЕРЕЗ ИНТЕРНЕТИК
+  </div>
+
+  <div class="bunny-container">
+    <!-- Рисуем зайку кодом SVG (это как векторная картинка) -->
+    <svg class="bunny" viewBox="0 0 300 250">
+      <!-- Левое ухо -->
+      <g transform="translate(80, 60) rotate(-15)">
+        <ellipse cx="0" cy="-40" rx="20" ry="55" fill="#FCE8D5" stroke="#4A4A4A" stroke-width="4"/>
+        <ellipse cx="0" cy="-40" rx="8" ry="35" fill="#FFB6C1" />
+      </g>
+      
+      <!-- Правое ухо -->
+      <g transform="translate(220, 60) rotate(15)">
+        <ellipse cx="0" cy="-40" rx="20" ry="55" fill="#FCE8D5" stroke="#4A4A4A" stroke-width="4"/>
+        <ellipse cx="0" cy="-40" rx="8" ry="35" fill="#FFB6C1" />
+      </g>
+
+      <!-- Тело -->
+      <ellipse cx="150" cy="150" rx="100" ry="80" fill="#FCE8D5" stroke="#4A4A4A" stroke-width="4"/>
+      
+      <!-- Левая лапка -->
+      <ellipse cx="90" cy="215" rx="25" ry="15" fill="#FCE8D5" stroke="#4A4A4A" stroke-width="4"/>
+      <!-- Правая лапка -->
+      <ellipse cx="210" cy="215" rx="25" ry="15" fill="#FCE8D5" stroke="#4A4A4A" stroke-width="4"/>
+
+      <!-- Глазки -->
+      <ellipse cx="105" cy="135" rx="10" ry="14" fill="#2D2D2D"/>
+      <circle cx="108" cy="130" r="4" fill="#FFFFFF"/>
+      
+      <ellipse cx="195" cy="135" rx="10" ry="14" fill="#2D2D2D"/>
+      <circle cx="198" cy="130" r="4" fill="#FFFFFF"/>
+
+      <!-- Румянец -->
+      <ellipse cx="85" cy="160" rx="18" ry="10" fill="#FFB6C1" opacity="0.8" filter="blur(2px)"/>
+      <ellipse cx="215" cy="160" rx="18" ry="10" fill="#FFB6C1" opacity="0.8" filter="blur(2px)"/>
+
+      <!-- Носик и ротик -->
+      <path d="M 145 155 Q 150 160 155 155" fill="none" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M 150 160 Q 145 170 135 170" fill="none" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M 150 160 Q 155 170 165 170" fill="none" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round"/>
+      
+      <!-- Усы -->
+      <path d="M 80 150 L 50 145" fill="none" stroke="#4A4A4A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 80 160 L 50 160" fill="none" stroke="#4A4A4A" stroke-width="2" stroke-linecap="round"/>
+      
+      <path d="M 220 150 L 250 145" fill="none" stroke="#4A4A4A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 220 160 L 250 160" fill="none" stroke="#4A4A4A" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Летящее сердечко -->
+    <div class="flying-heart">
+      <svg viewBox="0 0 30 30">
+        <path d="M 15 28 C 15 28 0 16 0 8 C 0 3 4 0 8 0 C 11 0 15 4 15 8 C 15 4 19 0 22 0 C 26 0 30 3 30 8 C 30 16 15 28 15 28 Z" fill="#FFB6C1" stroke="#4A4A4A" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Фоновые точки
+  for (let i = 0; i < 15; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'bg-dot';
+    const size = 5 + Math.random() * 15;
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.left = Math.random() * 100 + 'vw';
+    dot.style.top = Math.random() * 100 + 'vh';
+    dot.style.animationDuration = (5 + Math.random() * 10) + 's';
+    dot.style.animationDelay = Math.random() * 5 + 's';
+    document.body.appendChild(dot);
+  }
+</script>
+
+</body>
+</html>

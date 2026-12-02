@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Правда или Ложь</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+    padding:20px;
+    overflow:hidden;
+    user-select: none;
+  }
+
+  .game-container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 30px;
+    padding: 40px 30px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(166, 193, 238, 0.4);
+    position: relative;
+    z-index: 10;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    color: #d6336c;
+    margin-bottom: 10px;
+    font-weight: 900;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  /* Прогресс */
+  .progress {
+    font-size: 0.9rem;
+    color: #999;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  /* Блок с фактом */
+  .fact-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px 20px;
+    margin-bottom: 25px;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    border: 2px dashed #fbc2eb;
+    font-size: 1.3rem;
+    color: #333;
+    font-weight: 700;
+    line-height: 1.5;
+    transition: all 0.3s ease;
+  }
+
+  /* Результат ответа */
+  .result-box {
+    display: none;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    padding: 15px;
+    border-radius: 15px;
+    animation: popIn 0.4s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .result-box.correct {
+    background: #e6ffed;
+    color: #2e7d32;
+    border: 2px solid #2e7d32;
+  }
+
+  .result-box.wrong {
+    background: #ffebee;
+    color: #c62828;
+    border: 2px solid #c62828;
+  }
+
+  .result-box .explanation {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-top: 10px;
+    color: #555;
+  }
+
+  /* Кнопки */
+  .buttons-area {
+    display: flex;
+    gap: 15px;
+  }
+
+  .choice-btn {
+    flex: 1;
+    padding: 18px 10px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+  }
+
+  .choice-btn:active:not(:disabled) { transform: scale(0.95); }
+
+  .choice-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-truth { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+  .btn-lie { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+
+  /* Кнопка "Далее" */
+  .next-btn {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: white;
+    background: #d6336c;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(214, 51, 108, 0.4);
+    transition: transform 0.2s;
+  }
+  .next-btn:hover { transform: scale(1.02); }
+
+  /* Финальный экран */
+  .win-screen {
+    display: none;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .win-screen h2 {
+    font-size: 2rem;
+    color: #d6336c;
+    margin-bottom: 15px;
+  }
+
+  .win-screen p {
+    font-size: 1.2rem;
+    color: #555;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .score-display {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #d6336c;
+    margin: 20px 0;
+    padding: 15px;
+    background: #fff0f6;
+    border-radius: 15px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>Правда или Ложь? 🤫</h1>
+  <div class="subtitle">Проверим твою память о нас!</div>
+
+  <div class="progress" id="progress">Вопрос 1 из 10</div>
+
+  <!-- Тут выводится факт -->
+  <div class="fact-box" id="fact-box">Загрузка...</div>
+
+  <!-- Тут выводится результат (Верно/Неверно) -->
+  <div class="result-box" id="result-box">
+    <span id="result-text"></span>
+    <span class="explanation" id="explanation"></span>
+  </div>
+
+  <!-- Кнопки Правда / Ложь -->
+  <div class="buttons-area" id="buttons-area">
+    <button class="choice-btn btn-truth" onclick="checkAnswer(true)">Правда 🌿</button>
+    <button class="choice-btn btn-lie" onclick="checkAnswer(false)">Ложь 🔥</button>
+  </div>
+
+  <!-- Кнопка Далее -->
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Далее →</button>
+
+  <!-- Финальный экран -->
+  <div class="win-screen" id="win-screen">
+    <h2>Ты молодец! 🎉</h2>
+    <div class="score-display" id="score-display"></div>
+    <p>Спасибо, что поиграла со мной.<br>Ты знаешь нас лучше всех! ❤️</p>
+  </div>
+</div>
+
+<script>
+  // === БАЗА ВОПРОСОВ ===
+  // isTrue - это правда или ложь
+  // explanation - что покажется после ответа (пояснение)
+  const questions = [
+    { text: "Лика была почти всех цветов радуги", isTrue: true, explanation: "" },
+    { text: "В апреле 2023 года мы пили 3 дня подряд", isTrue: false, explanation: "На самом деле 4 дня 😂" },
+    { text: "Лика ненавидит всех бывших Ксюши", isTrue: false, explanation: "Даня был норм 😌" },
+    { text: "Мы ночевали три ночи в одной палатке", isTrue: false, explanation: "На самом деле две ночи 😉" },
+    { text: "У нас есть традиция 1 января гулять", isTrue: true, explanation: "" },
+    { text: "Лика однажды в соло нафигачила 7 презентаций Ксюше", isTrue: true, explanation: "" },
+    { text: "Мама Лики любит Ксюшу больше, чем саму Лику", isTrue: true, explanation: "" },
+    { text: "Мы знакомы 13 лет", isTrue: false, explanation: "На самом деле... намного больше" },
+    { text: "На математике мы однажды лепили письки из клячки", isTrue: true, explanation: "" },
+    { text: "Ксюша должна мне 25 рублей, линейку, простой карандаш и стерку", isTrue: true, explanation: "" }
+  ];
+
+  let currentQuestionIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  const factBox = document.getElementById('fact-box');
+  const resultBox = document.getElementById('result-box');
+  const resultText = document.getElementById('result-text');
+  const explanation = document.getElementById('explanation');
+  const buttonsArea = document.getElementById('buttons-area');
+  const nextBtn = document.getElementById('next-btn');
+  const progress = document.getElementById('progress');
+  const winScreen = document.getElementById('win-screen');
+  const scoreDisplay = document.getElementById('score-display');
+
+  function loadQuestion() {
+    answered = false;
+    const q = questions[currentQuestionIndex];
+    
+    factBox.textContent = q.text;
+    factBox.style.color = "#333";
+    factBox.style.borderColor = "#fbc2eb";
+    
+    resultBox.style.display = 'none';
+    buttonsArea.style.display = 'flex';
+    nextBtn.style.display = 'none';
+    
+    // Включаем кнопки обратно
+    document.querySelectorAll('.choice-btn').forEach(btn => btn.disabled = false);
+
+    progress.textContent = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+  }
+
+  function checkAnswer(userChoice) {
+    if (answered) return;
+    answered = true;
+
+    const q = questions[currentQuestionIndex];
+    const isCorrect = (userChoice === q.isTrue);
+
+    // Отключаем кнопки
+    document.querySelectorAll('.choice-btn').forEach(btn => btn.disabled = true);
+
+    // Показываем результат
+    resultBox.style.display = 'block';
+    if (isCorrect) {
+      score++;
+      resultBox.className = 'result-box correct';
+      resultText.textContent = "Верно! 🎉";
+    } else {
+      resultBox.className = 'result-box wrong';
+      resultText.textContent = "Неверно 😢";
+    }
+
+    // Показываем пояснение (если есть)
+    if (q.explanation) {
+      explanation.textContent = q.explanation;
+    } else {
+      explanation.textContent = "";
+    }
+
+    // Показываем кнопку "Далее"
+    nextBtn.style.display = 'block';
+  }
+
+  function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+      loadQuestion();
+    } else {
+      showWinScreen();
+    }
+  }
+
+  function showWinScreen() {
+    buttonsArea.style.display = 'none';
+    resultBox.style.display = 'none';
+    factBox.style.display = 'none';
+    nextBtn.style.display = 'none';
+    progress.style.display = 'none';
+    
+    winScreen.style.display = 'block';
+    scoreDisplay.textContent = `Твой результат: ${score} из ${questions.length}`;
+  }
+
+  // Запуск игры
+  loadQuestion();
+</script>
+
+</body>
+</html>

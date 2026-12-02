@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кто такой зайка?</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    font-family: Arial, Helvetica, sans-serif; /* Классический шрифт поисковика */
+    background-color: #ececec; /* Серый фон, как на скрине */
+    padding: 40px 20px;
+    overflow:hidden;
+    position: relative;
+  }
+
+  /* Контейнер поиска */
+  .search-container {
+    width: 100%;
+    max-width: 600px;
+    background: #fff; /* Белая карточка */
+    border-radius: 20px;
+    padding: 20px 25px 40px 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    animation: fadeIn 1s ease;
+    z-index: 10;
+    position: relative;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Строка поиска */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 3px solid #ffcc00; /* Желтая рамка поиска */
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 20px;
+    background: #fff;
+  }
+
+  .search-bar .text {
+    font-weight: 500;
+  }
+
+  /* Крестик (очистить) */
+  .search-bar .clear-btn {
+    background: #aeb9d2;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  /* Вкладки (Поиск, Картинки и тд) */
+  .tabs {
+    display: flex;
+    gap: 15px;
+    font-size: 0.95rem;
+    color: #555;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .tabs span {
+    cursor: pointer;
+    padding-bottom: 10px;
+    margin-bottom: -11px;
+    border-bottom: 3px solid transparent;
+  }
+
+  .tabs span.active {
+    font-weight: bold;
+    color: #333;
+    border-bottom: 3px solid #333; /* Черная полоска под "Поиск" */
+  }
+
+  /* Заголовок результата */
+  .result-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+
+  /* Основной текст ответа */
+  .result-text {
+    font-size: 1.2rem;
+    color: #555;
+    margin-bottom: 30px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Милая кнопка "Показать ответ" */
+  .reveal-btn {
+    display: inline-block;
+    background: #ffcc00;
+    color: #333;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    font-size: 1rem;
+    transition: transform 0.2s;
+    box-shadow: 0 4px 10px rgba(255, 204, 0, 0.3);
+  }
+  .reveal-btn:hover { transform: scale(1.05); }
+
+  /* Блок с "результатом" (скрыт изначально) */
+  .secret-result {
+    display: none;
+    animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .secret-result .result-text {
+    color: #111;
+    font-weight: bold;
+    font-size: 1.5rem;
+    margin-bottom: 25px;
+  }
+
+  /* Нижняя ссылка (Викисловарь) */
+  .wikipedia-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    color: #1a0dab; /* Синий цвет ссылки */
+    text-decoration: none;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 15px;
+  }
+
+  .wikipedia-link:hover {
+    text-decoration: underline;
+  }
+
+  .wikipedia-link img {
+    width: 16px;
+    height: 16px;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="search-container">
+  <!-- Строка поиска -->
+  <div class="search-bar">
+    <div class="text">кто такой зайка</div>
+    <div class="clear-btn">✕</div>
+  </div>
+
+  <!-- Вкладки -->
+  <div class="tabs">
+    <span class="active">Поиск</span>
+    <span>Картинки</span>
+    <span>Видео</span>
+    <span>Карты</span>
+    <span>Маркет</span>
+  </div>
+
+  <!-- Изначальный вид (до нажатия) -->
+  <div id="initial-state">
+    <div class="result-title">Зайка</div>
+    <div class="result-text">
+      Идет поиск значения... нажми, чтобы узнать.
+    </div>
+    <button class="reveal-btn" onclick="showSecret()">Узнать ответ 👀</button>
+  </div>
+
+  <!-- Секретный результат (появляется после кнопки) -->
+  <div class="secret-result" id="secret-result">
+    <div class="result-title">Зайка</div>
+    <div class="result-text">
+      Это ты ❤️
+    </div>
+    
+    <a href="#" class="wikipedia-link" onclick="event.preventDefault()">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Wikipedia-logo-v2.svg/16px-Wikipedia-logo-v2.svg.png" alt="W">
+      Зайка — Викисловарь
+    </a>
+  </div>
+</div>
+
+<script>
+  function showSecret() {
+    // Скрываем начальный блок
+    document.getElementById('initial-state').style.display = 'none';
+    // Показываем секретный
+    document.getElementById('secret-result').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>

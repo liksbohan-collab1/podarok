@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С днём рождения, роднуля моя!</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 50%, #fbc2eb 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease infinite;
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 30px;
+    padding: 50px 40px;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(214, 51, 108, 0.3);
+    animation: floatIn 1.2s ease;
+    z-index: 2;
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    color: #d6336c;
+    margin-bottom: 10px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .cake {
+    font-size: 4rem;
+    margin: 10px 0;
+    display: inline-block;
+    animation: bounce 1.5s ease infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  p {
+    font-size: 1.15rem;
+    color: #555;
+    line-height: 1.7;
+    margin: 15px 0;
+  }
+
+  .highlight {
+    color: #d6336c;
+    font-weight: bold;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 14px 32px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #d6336c, #ff6b9d);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(214, 51, 108, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  button:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 28px rgba(214, 51, 108, 0.55);
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .secret {
+    display: none;
+    margin-top: 25px;
+    padding: 20px;
+    background: #fff0f6;
+    border-radius: 20px;
+    border: 2px dashed #ff6b9d;
+    animation: floatIn 0.8s ease;
+  }
+
+  .secret p { font-size: 1.1rem; color: #d6336c; }
+
+  .heart {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: rise linear infinite;
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes rise {
+    from { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    20% { opacity: 0.8; }
+    to { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 1;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="cake">🎂</div>
+  <h1>С днём рождения,<br>роднуля моя! 💖</h1>
+  <p>
+    В этот день <span class="highlight">много лет назад</span> появилась<br>
+    самая лучшая, самая тёплая и самая родная девочка на свете.<br>
+    И я безумно счастлива, что мы с тобой есть друг у друга.
+  </p>
+  <p>
+    Спасибо, что ты рядом. За смех до слёз, за ночные разговоры,<br>
+    за поддержку и за то, что ты просто <span class="highlight">ты</span>.
+  </p>
+  <p style="font-size:1.3rem; color:#d6336c; font-weight:bold;">
+    Будь счастлива, сияй и никогда не грусти. ✨
+  </p>
+
+  <button onclick="openSecret()">Нажми на меня 🎁</button>
+
+  <div class="secret" id="secret">
+    <p>🎉 Ты нашла секрет! 🎉</p>
+    <p>Ты — лучшая подруга на свете.<br>
+    Спасибо за каждый момент вместе.<br>
+    Я тебя очень люблю! ❤️</p>
+  </div>
+</div>
+
+<script>
+  // Секретная кнопка
+  function openSecret() {
+    const s = document.getElementById('secret');
+    s.style.display = 'block';
+    s.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    launchConfetti();
+  }
+
+  // Конфетти
+  function launchConfetti() {
+    const colors = ['#d6336c', '#ff6b9d', '#ffd93d', '#6bcB77', '#4d96ff', '#fbc2eb'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        c.style.width = c.style.height = (6 + Math.random() * 8) + 'px';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+      }, i * 30);
+    }
+  }
+
+  // Плавающие сердечки на фоне
+  setInterval(() => {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['❤️', '💖', '💕', '🌸', '✨'][Math.floor(Math.random() * 5)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (6 + Math.random() * 6) + 's';
+    h.style.fontSize = (14 + Math.random() * 20) + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }, 800);
+</script>
+
+</body>
+</html>

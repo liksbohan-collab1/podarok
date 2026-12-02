@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Секретный таймкод</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Segoe UI', Tahoma, sans-serif;
+    background:linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    background-size:400% 400%;
+    animation:bg 10s ease infinite;
+    padding:20px;
+    overflow:hidden;
+  }
+  @keyframes bg { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  .card {
+    position:relative;
+    background:rgba(255,255,255,0.96);
+    border-radius:30px;
+    padding:45px 35px;
+    max-width:560px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(252,182,159,0.5);
+    animation:in 1s ease;
+    z-index:2;
+  }
+  @keyframes in { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+
+  .tv {
+    font-size:3.5rem;
+    display:inline-block;
+    animation:wiggle 2s ease infinite;
+    margin-bottom:10px;
+  }
+  @keyframes wiggle {
+    0%,100%{transform:rotate(0deg)}
+    25%{transform:rotate(-8deg)}
+    75%{transform:rotate(8deg)}
+  }
+
+  h1 {
+    color:#e67e22;
+    font-size:1.6rem;
+    margin-bottom:10px;
+  }
+
+  .code {
+    font-size:1.4rem;
+    font-weight:bold;
+    color:#c0392b;
+    background:#fff5e6;
+    padding:18px 20px;
+    border-radius:18px;
+    border:2px dashed #fcb69f;
+    margin:20px 0;
+    line-height:1.6;
+  }
+
+  .hint {
+    font-size:1.05rem;
+    color:#777;
+    margin-bottom:20px;
+  }
+
+  button {
+    padding:14px 32px;
+    font-size:1rem;
+    font-weight:bold;
+    color:white;
+    background:linear-gradient(135deg, #e67e22, #f39c12);
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(230,126,34,0.4);
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  button:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 12px 28px rgba(230,126,34,0.55); }
+  button:active { transform:scale(0.97); }
+
+  .secret {
+    display:none;
+    margin-top:25px;
+    padding:22px;
+    background:#fff8ec;
+    border-radius:20px;
+    border:2px dashed #e67e22;
+    animation:in 0.8s ease;
+  }
+  .secret p { color:#b35c00; font-size:1.1rem; line-height:1.7; }
+
+  .heart-float {
+    position:absolute;
+    font-size:1.2rem;
+    animation:rise linear infinite;
+    opacity:0.5;
+    pointer-events:none;
+    z-index:1;
+  }
+  @keyframes rise {
+    from { transform:translateY(100vh) rotate(0deg); opacity:0; }
+    20% { opacity:0.6; }
+    to { transform:translateY(-10vh) rotate(360deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="tv">📺</div>
+  <h1>Секретный таймкод</h1>
+
+  <div class="code">
+    Смешарики<br>
+    5 сезон, 45 серия<br>
+    <span style="color:#e67e22;">(0:51)</span>
+  </div>
+
+  <p class="hint">Открой этот таймкод и посмотри... 👀</p>
+
+  <button onclick="openSecret()">Что там? 🔍</button>
+
+  <div class="secret" id="secret">
+    <p>🎬 Придётся тебе постараться, чтобы узнать) </p>
+    <!-- МОЖЕШЬ ДОБАВИТЬ СВОЙ ТЕКСТ ЗДЕСЬ -->
+  </div>
+</div>
+
+<script>
+  function openSecret() {
+    const s = document.getElementById('secret');
+    s.style.display = 'block';
+    s.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Плавающие звёздочки
+  setInterval(() => {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = ['✨','💫','⭐','🌟','💛'][Math.floor(Math.random()*5)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (6 + Math.random() * 6) + 's';
+    h.style.fontSize = (12 + Math.random() * 18) + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }, 800);
+</script>
+
+</body>
+</html>
