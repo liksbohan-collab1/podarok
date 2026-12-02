@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Клянусь любить тебя</title>
+<!-- Подключаем рукописный шрифт -->
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Caveat', cursive; /* Рукописный шрифт */
+    background-color: #fcfcfc; /* Чистый светлый фон */
+    padding:20px;
+    overflow:hidden;
+    position: relative;
+  }
+
+  /* Контейнер для текста */
+  .content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+    animation: fadeIn 1.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Стили текста */
+  .text-block {
+    font-size: 2.8rem;
+    line-height: 1.2;
+    color: #111;
+    letter-spacing: 1px;
+  }
+
+  /* Выделение розовым цветом */
+  .pink {
+    color: #ff2a6d; /* Яркий розовый, как на картинке */
+    display: inline-block;
+  }
+
+  /* Стили для плавающих элементов (сердечки и точки) */
+  .floating-item {
+    position: absolute;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    opacity: 0.8;
+    z-index: 1;
+  }
+
+  /* Разные анимации для естественности */
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg) scale(0.8); opacity: 0; }
+    20% { opacity: 1; transform: translateY(80vh) rotate(10deg) scale(1); }
+    80% { opacity: 1; transform: translateY(20vh) rotate(-10deg) scale(1); }
+    100% { transform: translateY(-10vh) rotate(0deg) scale(0.8); opacity: 0; }
+  }
+
+  /* Стили для разных типов элементов */
+  .heart-black { color: #111; font-size: 2rem; }
+  .heart-pink { color: #ff2a6d; font-size: 2.5rem; }
+  .dot-pink { color: #ff2a6d; font-size: 1.2rem; }
+  .dot-black { color: #111; font-size: 1rem; }
+
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="text-block">
+    КЛЯНУСЬ<br>
+    <span class="pink">ЛЮБИТЬ ТЕБЯ</span><br>
+    В КРИНЖЕ И В ВАЙБЕ,<br>
+    ВО ФЛЕКСЕ И В ХАЙПЕ
+  </div>
+</div>
+
+<script>
+  // Массив с разными элементами для фона (сердечки и точки)
+  const items = [
+    { text: '♥', class: 'heart-black' },
+    { text: '♥', class: 'heart-black' },
+    { text: '♥', class: 'heart-pink' },
+    { text: '♥', class: 'heart-pink' },
+    { text: '●', class: 'dot-pink' },
+    { text: '●', class: 'dot-black' }
+  ];
+
+  // Функция создания случайного элемента
+  function createFloatingItem() {
+    const item = document.createElement('div');
+    const randomItem = items[Math.floor(Math.random() * items.length)];
+    
+    item.className = 'floating-item ' + randomItem.class;
+    item.textContent = randomItem.text;
+    
+    // Случайное положение по горизонтали
+    item.style.left = Math.random() * 100 + 'vw';
+    
+    // Случайная скорость (от 6 до 12 секунд)
+    const duration = 6 + Math.random() * 6;
+    item.style.animationDuration = duration + 's';
+    
+    // Случайный размер (чтобы одни были ближе, другие дальше)
+    const scale = 0.5 + Math.random() * 0.8;
+    item.style.transform = `scale(${scale})`;
+
+    document.body.appendChild(item);
+
+    // Удаляем элемент после завершения анимации
+    setTimeout(() => {
+      item.remove();
+    }, duration * 1000);
+  }
+
+  // Запускаем создание элементов (каждые 400мс)
+  setInterval(createFloatingItem, 400);
+
+  // Сразу создаем несколько элементов при загрузке, чтобы фон не был пустым
+  for (let i = 0; i < 10; i++) {
+    setTimeout(createFloatingItem, i * 100);
+  }
+</script>
+
+</body>
+</html>

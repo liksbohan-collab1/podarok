@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Собери пазл</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    padding:20px;
+    overflow:hidden;
+    user-select: none;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    color: #d6336c;
+    margin-bottom: 5px;
+    text-align: center;
+  }
+
+  .status {
+    font-size: 1.1rem;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-align: center;
+    height: 25px;
+  }
+
+  /* Контейнер для пазла */
+  .puzzle-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 2px;
+    width: 320px;
+    height: 320px;
+    background: #ddd;
+    border: 4px solid #333;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    position: relative;
+  }
+
+  /* Детали пазла */
+  .piece {
+    width: 100%;
+    height: 100%;
+    /* ТУТ ТЕПЕРЬ PNG */
+    background-image: url('photo.png'); 
+    background-size: 320px 320px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s, border 0.2s;
+    border-radius: 2px;
+  }
+
+  .piece:hover {
+    transform: scale(1.05);
+    z-index: 2;
+  }
+
+  .piece.selected {
+    border: 3px solid #d6336c;
+    transform: scale(0.95);
+    z-index: 3;
+  }
+
+  .piece.correct {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  /* Экран победы */
+  .win-screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: 10px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .win-screen.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .win-screen h2 {
+    font-size: 1.6rem;
+    color: #d6336c;
+    margin-bottom: 10px;
+    animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .win-screen p {
+    font-size: 1rem;
+    color: #555;
+    font-weight: 700;
+    padding: 0 20px;
+    line-height: 1.5;
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .restart-btn {
+    margin-top: 20px;
+    padding: 10px 24px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: white;
+    background: #d6336c;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(214, 51, 108, 0.4);
+    transition: transform 0.2s;
+  }
+  .restart-btn:hover { transform: scale(1.05); }
+
+</style>
+</head>
+<body>
+
+<h1>Собери наше фото 🧩</h1>
+<div class="status" id="status">Кликай на две детали, чтобы поменять их местами</div>
+
+<div class="puzzle-container" id="puzzle-container">
+  <div class="win-screen" id="win-screen">
+    <h2>Ты собрала пазл! 🎉</h2>
+    <p>И даже такое сложное фото тебе по плечу.<br>Ты супер! ❤️</p>
+    <button class="restart-btn" onclick="initPuzzle()">Собрать снова</button>
+  </div>
+</div>
+
+<script>
+  const puzzleContainer = document.getElementById('puzzle-container');
+  const winScreen = document.getElementById('win-screen');
+  const statusText = document.getElementById('status');
+
+  const gridSize = 4;
+  const totalPieces = gridSize * gridSize;
+  let piecesArray = [];
+  let selectedPiece = null;
+  let moves = 0;
+
+  // Размер одной детали (320 / 4 = 80)
+  const pieceSize = 80; 
+
+  function initPuzzle() {
+    puzzleContainer.innerHTML = '';
+    puzzleContainer.appendChild(winScreen);
+    winScreen.classList.remove('active');
+    
+    piecesArray = [];
+    selectedPiece = null;
+    moves = 0;
+    statusText.textContent = "Кликай на две детали, чтобы поменять их местами";
+
+    let indices = Array.from({length: totalPieces}, (_, i) => i);
+    
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+
+    indices.forEach((index, i) => {
+      const piece = document.createElement('div');
+      piece.classList.add('piece');
+      
+      const row = Math.floor(index / gridSize);
+      const col = index % gridSize;
+      
+      const bgX = -(col * pieceSize); 
+      const bgY = -(row * pieceSize);
+      
+      piece.style.backgroundPosition = `${bgX}px ${bgY}px`;
+      
+      piece.dataset.correctIndex = index;
+      piece.dataset.currentIndex = i;
+
+      piece.addEventListener('click', () => handlePieceClick(piece));
+
+      puzzleContainer.appendChild(piece);
+      piecesArray.push(piece);
+    });
+  }
+
+  function handlePieceClick(piece) {
+    if (piece.classList.contains('selected')) {
+      piece.classList.remove('selected');
+      selectedPiece = null;
+      return;
+    }
+
+    if (!selectedPiece) {
+      selectedPiece = piece;
+      piece.classList.add('selected');
+    } else {
+      swapPieces(selectedPiece, piece);
+      selectedPiece.classList.remove('selected');
+      selectedPiece = null;
+    }
+  }
+
+  function swapPieces(p1, p2) {
+    const tempBg = p1.style.backgroundPosition;
+    p1.style.backgroundPosition = p2.style.backgroundPosition;
+    p2.style.backgroundPosition = tempBg;
+
+    const tempIndex = p1.dataset.correctIndex;
+    p1.dataset.correctIndex = p2.dataset.correctIndex;
+    p2.dataset.correctIndex = tempIndex;
+
+    moves++;
+    setTimeout(checkWin, 300);
+  }
+
+  function checkWin() {
+    let isWin = true;
+    piecesArray.forEach((piece, index) => {
+      if (parseInt(piece.dataset.correctIndex) !== index) {
+        isWin = false;
+      }
+    });
+
+    if (isWin) {
+      winScreen.classList.add('active');
+      statusText.textContent = `Пазл собран за ${moves} ходов! 💪`;
+    }
+  }
+
+  initPuzzle();
+</script>
+
+</body>
+</html>

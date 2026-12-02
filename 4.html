@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Я всегда рядом</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Segoe UI', Tahoma, sans-serif;
+    background:linear-gradient(135deg, #fde1e8 0%, #fbc2eb 100%); /* Нежный розовый фон под стать котенку */
+    background-size:400% 400%;
+    animation:bg 12s ease infinite;
+    padding:20px;
+    overflow:hidden;
+  }
+  @keyframes bg { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  .card {
+    position:relative;
+    background:rgba(255,255,255,0.95);
+    border-radius:30px;
+    padding:40px 35px;
+    max-width:560px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(251,194,235,0.5);
+    animation:in 1s ease;
+    z-index:2;
+  }
+  @keyframes in { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Стили для твоей картинки с котенком */
+  .cat-img {
+    width: 180px; /* Размер котенка, можешь поменять */
+    height: auto;
+    display: inline-block;
+    margin-bottom: 15px;
+    animation: cat-float 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 15px rgba(214, 51, 108, 0.15)); /* Легкая тень */
+  }
+
+  /* Анимация покачивания и "дыхания" для картинки */
+  @keyframes cat-float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.05); }
+  }
+
+  h1 {
+    color:#d6336c; /* Розовый цвет заголовка под котенка */
+    font-size:1.6rem;
+    margin-bottom:20px;
+  }
+
+  p {
+    color:#555;
+    font-size:1.2rem;
+    line-height:1.8;
+    margin:12px 0;
+  }
+
+  .highlight { color:#d6336c; font-weight:bold; }
+
+  /* Плавающие лапки */
+  .paw {
+    position:absolute;
+    font-size:1.3rem;
+    animation:rise linear infinite;
+    opacity:0.5;
+    pointer-events:none;
+    z-index:1;
+  }
+  @keyframes rise {
+    from { transform:translateY(100vh) rotate(0deg); opacity:0; }
+    20% { opacity:0.6; }
+    to { transform:translateY(-10vh) rotate(360deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Вот тут подключается твоя картинка -->
+  <img src="cat.png" alt="Милый котенок" class="cat-img">
+  
+  <h1>Я всегда рядом</h1>
+
+  <p>
+    Если я не смогу быть с тобой рядом <span class="highlight">физически</span>,
+    то помни, что я всегда рядом <span class="highlight">мысленно</span>.
+  </p>
+
+  <p style="font-size:1.5rem; margin-top:15px; color:#d6336c;">🐾</p>
+</div>
+
+<script>
+  // Плавающие лапки/сердечки на фоне (теперь в тон котенку)
+  setInterval(() => {
+    const p = document.createElement('div');
+    p.className = 'paw';
+    p.textContent = ['🐾','💖','🌸','💗','✨'][Math.floor(Math.random()*5)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 6) + 's';
+    p.style.fontSize = (12 + Math.random() * 20) + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 12000);
+  }, 700);
+</script>
+
+</body>
+</html>

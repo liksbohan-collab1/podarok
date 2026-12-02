@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сыграем?</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height:100vh;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    padding:20px;
+    overflow:hidden;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .status {
+    font-size: 1.2rem;
+    color: #ff2a6d;
+    font-weight: bold;
+    margin-bottom: 25px;
+    height: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  /* Само игровое поле */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: #fff;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+  }
+
+  /* Клетки */
+  .cell {
+    width: 80px;
+    height: 80px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  .cell:hover {
+    background: #ffe6f0;
+  }
+
+  /* Стили для символов */
+  .cell.cross { color: #555; }
+  .cell.heart { 
+    color: #ff2a6d; 
+    font-size: 3rem; 
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Кнопка перезапуска */
+  .restart-btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #fff;
+    background: #333;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: none;
+  }
+  .restart-btn:hover { background: #ff2a6d; }
+
+  /* Подсветка выигрышной линии */
+  .cell.win {
+    background: #ffebf0;
+    animation: pulseWin 1s infinite alternate;
+  }
+  @keyframes pulseWin {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ЗАГОЛОВОК -->
+<h1>Сыграем? ✨</h1>
+
+<!-- СТАТУС ИГРЫ (изначально "Тапай, зайка") -->
+<div class="status" id="status">Тапай, зайка (❌)</div>
+
+<div class="board" id="board">
+  <!-- 9 клеток -->
+  <div class="cell" data-index="0"></div>
+  <div class="cell" data-index="1"></div>
+  <div class="cell" data-index="2"></div>
+  <div class="cell" data-index="3"></div>
+  <div class="cell" data-index="4"></div>
+  <div class="cell" data-index="5"></div>
+  <div class="cell" data-index="6"></div>
+  <div class="cell" data-index="7"></div>
+  <div class="cell" data-index="8"></div>
+</div>
+
+<button class="restart-btn" id="restart" onclick="resetGame()">Играть снова</button>
+
+<script>
+  const boardElement = document.getElementById('board');
+  const cells = document.querySelectorAll('.cell');
+  const statusElement = document.getElementById('status');
+  const restartBtn = document.getElementById('restart');
+
+  let board = ['', '', '', '', '', '', '', '', ''];
+  let isPlayerTurn = true;
+  let gameActive = true;
+
+  // Выигрышные комбинации
+  const winConditions = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8], // Горизонтали
+    [0, 3, 6], [1, 4, 7], [2, 5, 8], // Вертикали
+    [0, 4, 8], [2, 4, 6]             // Диагонали
+  ];
+
+  cells.forEach(cell => {
+    cell.addEventListener('click', () => handleCellClick(cell));
+  });
+
+  function handleCellClick(cell) {
+    const index = parseInt(cell.getAttribute('data-index'));
+
+    if (!isPlayerTurn || board[index] !== '' || !gameActive) return;
+
+    makeMove(index, 'X', cell);
+    
+    if (checkWin('X')) {
+      endGame('Ты выиграла! 🎉', 'X');
+      return;
+    }
+    
+    if (checkDraw()) {
+      endGame('Ничья! 🤝', '');
+      return;
+    }
+
+    isPlayerTurn = false;
+    // ТЕКСТ ВО ВРЕМЯ ХОДА СЕРДЕЧКА
+    statusElement.textContent = "Врубаю режим умняшки... 💖";
+    statusElement.style.color = "#ff2a6d";
+
+    setTimeout(() => {
+      makeHeartMove();
+    }, 600); 
+  }
+
+  function makeMove(index, player, cellElement) {
+    board[index] = player;
+    cellElement.textContent = player === 'X' ? '❌' : '💖';
+    cellElement.classList.add(player === 'X' ? 'cross' : 'heart');
+  }
+
+  // --- ЛОГИКА ХОДА СЕРДЕЧКА (ИИ) ---
+  function makeHeartMove() {
+    if (!gameActive) return;
+
+    let bestMove = -1;
+
+    // 1. Проверяем, можем ли мы выиграть следующим ходом
+    bestMove = findWinningMove('O');
+
+    // 2. Если нет, блокируем выигрыш игрока
+    if (bestMove === -1) {
+      bestMove = findWinningMove('X');
+    }
+
+    // 3. Если нет, занимаем центр
+    if (bestMove === -1 && board[4] === '') {
+      bestMove = 4;
+    }
+
+    // 4. Если центр занят, занимаем свободный угол
+    if (bestMove === -1) {
+      const corners = [0, 2, 6, 8];
+      const freeCorners = corners.filter(i => board[i] === '');
+      if (freeCorners.length > 0) {
+        bestMove = freeCorners[Math.floor(Math.random() * freeCorners.length)];
+      }
+    }
+
+    // 5. Если углов нет, занимаем любую свободную клетку
+    if (bestMove === -1) {
+      const freeCells = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
+      if (freeCells.length > 0) {
+        bestMove = freeCells[Math.floor(Math.random() * freeCells.length)];
+      }
+    }
+
+    if (bestMove !== -1) {
+      const cell = document.querySelector(`.cell[data-index="${bestMove}"]`);
+      makeMove(bestMove, 'O', cell);
+
+      if (checkWin('O')) {
+        endGame('Сердечки победили! 💖', 'O');
+        return;
+      }
+
+      if (checkDraw()) {
+        endGame('Ничья! 🤝', '');
+        return;
+      }
+    }
+
+    isPlayerTurn = true;
+    // ТЕКСТ ХОДА ИГРОКА
+    statusElement.textContent = "Тапай, зайка (❌)"; 
+    statusElement.style.color = "#333";
+  }
+
+  function findWinningMove(player) {
+    for (let i = 0; i < winConditions.length; i++) {
+      const [a, b, c] = winConditions[i];
+      if (board[a] === player && board[b] === player && board[c] === '') return c;
+      if (board[a] === player && board[c] === player && board[b] === '') return b;
+      if (board[b] === player && board[c] === player && board[a] === '') return a;
+    }
+    return -1;
+  }
+
+  function checkWin(player) {
+    return winConditions.some(condition => {
+      return condition.every(index => board[index] === player);
+    });
+  }
+
+  function checkDraw() {
+    return !board.includes('');
+  }
+
+  function endGame(message, winner) {
+    gameActive = false;
+    statusElement.textContent = message;
+    statusElement.style.color = "#ff2a6d";
+    restartBtn.style.display = "block";
+
+    if (winner) {
+      winConditions.forEach(condition => {
+        if (condition.every(index => board[index] === winner)) {
+          condition.forEach(index => {
+            document.querySelector(`.cell[data-index="${index}"]`).classList.add('win');
+          });
+        }
+      });
+    }
+  }
+
+  function resetGame() {
+    board = ['', '', '', '', '', '', '', '', ''];
+    isPlayerTurn = true;
+    gameActive = true;
+    statusElement.textContent = "Тапай, зайка (❌)";
+    statusElement.style.color = "#333";
+    restartBtn.style.display = "none";
+
+    cells.forEach(cell => {
+      cell.textContent = '';
+      cell.classList.remove('cross', 'heart', 'win');
+    });
+  }
+</script>
+
+</body>
+</html>
